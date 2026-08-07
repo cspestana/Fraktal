@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraktal — Gestão de Escolas de Dança</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Manrope',sans-serif;background:#F5F6F8;color:#1a1a2e;font-size:14px}
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* SVG ICONS */
+  .icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .icon svg{display:block}
+
+  /* HEADER */
+  .app-header{background:#fff;border-bottom:1px solid #e8eaed;position:sticky;top:0;z-index:100}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:14px 32px}
+  .logo{font-size:20px;font-weight:800;color:#006699;letter-spacing:-0.5px}
+  .header-icons{display:flex;align-items:center;gap:16px;color:#626871}
+  .header-icon-btn{cursor:pointer;color:#626871;display:flex;align-items:center;padding:4px;border-radius:6px}
+  .header-icon-btn:hover{background:#f0f0f0}
+  .avatar{width:34px;height:34px;border-radius:50%;background:#006699;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;cursor:pointer}
+  .nav-bar{display:flex;gap:0;padding:0 32px;border-top:1px solid #f0f0f0}
+  .nav-item{padding:12px 16px;font-size:14px;font-weight:500;color:#626871;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+  .nav-item:hover{color:#006699}
+  .nav-item.active{color:#006699;font-weight:700;border-bottom:2px solid #006699}
+
+  /* LAYOUT */
+  .page{max-width:1200px;margin:0 auto;padding:28px 32px}
+  .breadcrumb{font-size:13px;color:#626871;margin-bottom:20px;display:flex;align-items:center;gap:6px}
+  .breadcrumb span{cursor:pointer;color:#006699}
+  .breadcrumb span:hover{text-decoration:underline}
+  .breadcrumb .sep{color:#aaa}
+  .breadcrumb .current{color:#626871;cursor:default}
+
+  /* PAGE TITLE */
+  .page-title-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px}
+  .page-title{font-size:28px;font-weight:800;color:#1a1a2e}
+  .page-subtitle{font-size:14px;color:#626871;margin-top:4px}
+  .period-selector{display:flex;align-items:center;gap:8px;border:1px solid #e0e0e0;border-radius:8px;padding:8px 14px;background:#fff;cursor:pointer;font-weight:600;color:#006699;font-size:14px}
+  .period-arr{color:#006699;cursor:pointer;padding:0 4px;display:flex;align-items:center}
+
+  /* STATS BAR */
+  .stats-bar{background:#fff;border:1px solid #e8eaed;border-radius:10px;padding:20px 24px;display:flex;align-items:center;margin-bottom:24px}
+  .stat{margin-right:40px}
+  .stat-label{font-size:11px;font-weight:700;color:#626871;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .stat-value{font-size:28px;font-weight:800;color:#1a1a2e;display:flex;align-items:center;gap:8px}
+  .btn-send{margin-left:auto;background:#d0dde3;color:#8a9ba8;border:none;border-radius:8px;padding:12px 22px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:not-allowed;display:flex;align-items:center;gap:8px}
+  .btn-send.enabled{background:#006699;color:#fff;cursor:pointer}
+  .btn-send.enabled:hover{background:#004a6e}
+
+  /* FILTERS */
+  .filters{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .filter-select{border:1px solid #e0e0e0;border-radius:6px;padding:8px 12px;background:#fff;font-family:'Manrope',sans-serif;font-size:13px;color:#1a1a2e;cursor:pointer}
+  .search-wrap{margin-left:auto;position:relative;display:flex;align-items:center}
+  .search-wrap input{border:1px solid #e0e0e0;border-radius:6px;padding:8px 12px 8px 36px;font-family:'Manrope',sans-serif;font-size:13px;width:220px;outline:none}
+  .search-icon{position:absolute;left:10px;color:#626871;pointer-events:none}
+
+  /* TABLE */
+  .table-wrap{background:#fff;border:1px solid #e8eaed;border-radius:10px;overflow:hidden}
+  .table-header{display:grid;grid-template-columns:2fr 1.5fr 1fr 1.2fr 1fr 32px;padding:10px 20px;background:#fafafa;border-bottom:1px solid #e8eaed}
+  .table-header span{font-size:11px;font-weight:700;color:#626871;letter-spacing:.06em;text-transform:uppercase}
+  .table-row{display:grid;grid-template-columns:2fr 1.5fr 1fr 1.2fr 1fr 32px;padding:16px 20px;border-bottom:1px solid #f0f2f4;align-items:center;cursor:pointer;transition:background .15s}
+  .table-row:last-child{border-bottom:none}
+  .table-row:hover{background:#f8fafc}
+  .prof-cell{display:flex;align-items:center;gap:12px}
+  .prof-avatar{width:38px;height:38px;border-radius:50%;background:#e0e8f0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#006699;flex-shrink:0}
+  .prof-name{font-weight:700;font-size:14px;color:#1a1a2e;display:flex;align-items:center;gap:6px}
+  .prof-spec{font-size:12px;color:#626871;margin-top:2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;background:#f0f4f8;color:#444}
+  .chip.turma{background:#e8f0fe;color:#1a73e8}
+  .chip.particular{background:#fff3e0;color:#e65100}
+  .chip.avulsa{background:#f3e8ff;color:#6a1b9a}
+  .chip.substituicao{background:#e0f7fa;color:#006064}
+  .chip.extra{background:#e8f5e9;color:#2e7d32}
+  .aulas-num{font-weight:600;color:#1a1a2e}
+  .valor{font-weight:800;font-size:15px;color:#1a1a2e}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+  .badge.pronto{background:#e8f5e9;color:#2e7d32}
+  .badge.pendente{background:#fff3e0;color:#e65100}
+  .badge.revisao{background:#e3f2fd;color:#006699}
+  .chevron{color:#bbb;display:flex;align-items:center}
+
+  /* BACK BUTTON */
+  .back-btn{display:inline-flex;align-items:center;gap:6px;color:#006699;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:12px;padding:6px 0}
+  .back-btn:hover{text-decoration:underline}
+
+  /* PROFESSOR HEADER */
+  .prof-header-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px}
+  .prof-title{font-size:28px;font-weight:800;color:#006699;display:flex;align-items:center;gap:12px}
+  .status-badge-inline{padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;background:#e3f2fd;color:#006699;display:flex;align-items:center;gap:5px}
+  .btn-pronto{background:#006699;color:#fff;border:none;border-radius:8px;padding:12px 22px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .btn-pronto:hover{background:#004a6e}
+  .prof-meta{font-size:14px;color:#626871;margin-bottom:24px;display:flex;align-items:center;gap:10px}
+
+  /* FINANCIAL CARD */
+  .fin-card{background:#004a6e;border-radius:12px;padding:24px 32px;display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:24px;margin-bottom:20px}
+  .fin-item label{font-size:12px;color:#a0c4d8;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .fin-item .fin-val{font-size:24px;font-weight:800;color:#fff;margin-top:4px}
+  .fin-item .fin-val.bonus{color:#6ee7b7}
+  .fin-item .fin-val.desc{color:#fca5a5}
+  .fin-item .fin-val.total{font-size:28px}
+
+  /* ALERT BANNER */
+  .alert-banner{background:#fff5f5;border:1px solid #fca5a5;border-radius:8px;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .alert-banner .alert-text{color:#c0392b;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+  .btn-revisar{background:transparent;border:1px solid #c0392b;color:#c0392b;border-radius:6px;padding:8px 16px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+  .btn-revisar:hover{background:#c0392b;color:#fff}
+
+  /* SECTION */
+  .section-title{font-size:17px;font-weight:800;color:#006699;margin-bottom:16px}
+  .section-card{background:#fff;border:1px solid #e8eaed;border-radius:10px;overflow:hidden;margin-bottom:20px}
+  .section-card-top{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0f2f4}
+  .section-table-header{display:grid;padding:10px 20px;background:#fafafa;border-bottom:1px solid #e8eaed;font-size:11px;font-weight:700;color:#626871;letter-spacing:.06em;text-transform:uppercase}
+  .aulas-grid{grid-template-columns:1.2fr 1.5fr 1fr 1fr 1fr}
+  .aula-row{display:grid;padding:14px 20px;border-bottom:1px solid #f0f2f4;align-items:center}
+  .aula-row:last-child{border-bottom:none}
+  .aula-row.aulas-grid{grid-template-columns:1.2fr 1.5fr 1fr 1fr 1fr}
+  .aula-date{font-weight:600;font-size:13px}
+  .aula-time{font-size:12px;color:#626871}
+  .aula-turma{font-weight:600;font-size:13px}
+  .aula-sala{font-size:12px;color:#626871}
+  .valor-unit{font-weight:700}
+  .status-realizada{color:#2e7d32;font-weight:600;display:flex;align-items:center;gap:6px}
+  .status-falta-coberta{color:#626871;display:flex;align-items:center;gap:6px}
+  .status-falta-nao{color:#c0392b;font-weight:700;display:flex;align-items:center;gap:6px}
+
+  /* BONUS SECTION */
+  .bonus-section{background:#fff;border:1px solid #e8eaed;border-radius:10px;padding:20px;margin-bottom:20px}
+  .bonus-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .btn-gerenciar{background:transparent;border:1px solid #006699;color:#006699;border-radius:6px;padding:7px 14px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+  .btn-gerenciar:hover{background:#006699;color:#fff}
+  .bonus-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0}
+  .bonus-row:last-child{border-bottom:none}
+  .bonus-label{font-weight:600;color:#2e7d32}
+  .bonus-val{font-weight:700;color:#2e7d32}
+  .desc-label{color:#c0392b;font-weight:600}
+  .desc-val{color:#c0392b;font-weight:700}
+
+  /* ACCORDION */
+  .accordion{background:#fff;border:1px solid #e8eaed;border-radius:10px;margin-bottom:20px}
+  .accordion-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;font-weight:700;color:#626871}
+  .accordion-header:hover{background:#fafafa}
+
+  /* TABS */
+  .tabs{display:flex;gap:0;border-bottom:2px solid #e8eaed;margin-bottom:24px}
+  .tab{padding:12px 16px;font-size:14px;font-weight:600;color:#626871;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
+  .tab.active{color:#006699;border-bottom:2px solid #006699}
+
+  /* SUBSTITUTION CARDS */
+  .sub-card{background:#fff;border:1px solid #e8eaed;border-radius:10px;margin-bottom:16px;overflow:hidden}
+  .sub-card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f0f2f4}
+  .sub-card-title{font-weight:700;font-size:14px}
+  .sub-card-body{padding:16px 20px}
+  .sub-parties{display:grid;grid-template-columns:1fr 40px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+  .sub-party{background:#f5f6f8;border-radius:6px;padding:12px 14px}
+  .sub-party-label{font-size:11px;font-weight:700;color:#626871;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .sub-party-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+  .sub-arrow{text-align:center;color:#626871;display:flex;align-items:center;justify-content:center}
+  .sub-select{background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:12px 14px;font-family:'Manrope',sans-serif;font-size:14px;color:#626871;width:100%}
+  .sub-valor{background:#f5f6f8;padding:10px 14px;border-radius:6px;font-size:13px;color:#626871;margin-bottom:12px}
+  .sub-valor span{color:#006699;font-weight:700}
+  .sub-actions{display:flex;justify-content:flex-end;gap:10px}
+  .btn-editar{background:#fff;border:1px solid #e0e0e0;color:#626871;border-radius:6px;padding:8px 18px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-confirmar{background:#006699;color:#fff;border:none;border-radius:6px;padding:8px 18px;font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+  .btn-confirmar:hover{background:#004a6e}
+
+  /* BOTTOM BAR */
+  .bottom-bar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e8eaed;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+  .bottom-bar-text{font-size:13px;color:#626871;font-weight:600}
+  .btn-confirm-all{background:#006699;color:#fff;border:none;border-radius:8px;padding:12px 24px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .btn-confirm-all:hover{background:#004a6e}
+
+  /* BONUS PAGE */
+  .bonus-page-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:100px}
+  .bonus-card{background:#fff;border:1px solid #e8eaed;border-radius:10px;padding:20px}
+  .bonus-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #f0f2f4}
+  .bonus-card-title{font-size:16px;font-weight:800;color:#1a1a2e}
+  .bonus-total-green{color:#2e7d32;font-weight:800;font-size:15px}
+  .bonus-total-red{color:#c0392b;font-weight:800;font-size:15px}
+  .bonus-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8f9fa;border-radius:6px;margin-bottom:8px}
+  .bonus-item-info{}
+  .bonus-item-name{font-weight:700;font-size:13px}
+  .bonus-item-meta{font-size:12px;color:#626871;margin-top:2px}
+  .bonus-item-right{display:flex;align-items:center;gap:12px}
+  .bonus-item-val{font-weight:800;color:#2e7d32}
+  .btn-trash{background:none;border:none;cursor:pointer;color:#c0392b;display:flex;align-items:center;padding:4px}
+  .btn-trash:hover{opacity:.7}
+  .btn-add-bonus{width:100%;border:1.5px dashed #006699;background:#fff;border-radius:8px;padding:12px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;color:#006699;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .btn-add-bonus:hover{background:#e3f2fd}
+  .info-banner{background:#e3f2fd;border-radius:6px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:#006699;display:flex;align-items:flex-start;gap:8px}
+  .info-banner a{color:#006699;text-decoration:underline;cursor:pointer}
+  .readonly-label{font-size:11px;font-weight:700;color:#626871;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+  .discount-item{display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8f9fa;border-radius:6px}
+  .discount-item-left{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .discount-item-val{color:#c0392b;font-weight:800}
+  .bottom-bar-bonus{display:flex;align-items:center;gap:32px}
+  .bottom-stat{font-size:13px;font-weight:600}
+  .bottom-stat.g{color:#2e7d32}
+  .bottom-stat.r{color:#c0392b}
+  .saldo-box{background:#f5f6f8;border:1px solid #e0e0e0;border-radius:8px;padding:10px 20px;font-size:16px;font-weight:800}
+  .btn-salvar{background:#006699;color:#fff;border:none;border-radius:8px;padding:12px 24px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .btn-salvar:hover{background:#004a6e}
+
+  /* REPORT PAGE */
+  .report-badge{display:inline-flex;background:#e3f2fd;color:#006699;border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700;margin-top:8px}
+  .report-status-bar{background:#fff;border:1px solid #e8eaed;border-radius:10px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .status-pending-text{color:#e65100;background:#fff3e0;padding:8px 14px;border-radius:6px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+  .btn-enviar-disabled{background:#e0e0e0;color:#999;border:none;border-radius:8px;padding:12px 22px;font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;cursor:not-allowed;display:flex;align-items:center;gap:8px}
+  .report-row{background:#fff;border:1px solid #e8eaed;border-radius:10px;margin-bottom:10px;overflow:hidden}
+  .report-row-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer}
+  .report-row-header:hover{background:#fafafa}
+  .report-prof{display:flex;align-items:center;gap:12px}
+  .report-prof-name{font-weight:700;font-size:15px}
+  .report-prof-spec{font-size:12px;color:#626871}
+  .report-total{font-weight:800;font-size:16px}
+  .btn-ver{color:#006699;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;border:none;background:none;font-family:'Manrope',sans-serif}
+  .report-detail{display:none;padding:0 20px 16px;border-top:1px solid #f0f2f4}
+  .report-detail.open{display:block}
+  .report-detail-table{width:100%;font-size:13px;border-collapse:collapse;margin-top:12px}
+  .report-detail-table th{text-align:left;padding:8px 10px;font-size:11px;font-weight:700;color:#626871;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #f0f2f4}
+  .report-detail-table td{padding:10px 10px;border-bottom:1px solid #f8f8f8}
+  .report-detail-table tr:last-child td{border-bottom:none;font-weight:800;color:#006699}
+  .hist-accordion{background:#fff;border:1px solid #e8eaed;border-radius:10px;margin-top:16px}
+  .hist-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;font-weight:700;color:#626871}
+
+  .col-red{color:#c0392b}
+  .col-green{color:#2e7d32}
+  .col-blue{color:#006699}
+  .strike{text-decoration:line-through;color:#999}
+</style>
+</head>
+<body>
+
+<!-- SVG ICON DEFS -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ic-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </symbol>
+  <symbol id="ic-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </symbol>
+  <symbol id="ic-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+  </symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+  </symbol>
+  <symbol id="ic-arrow-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+  </symbol>
+  <symbol id="ic-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+  </symbol>
+  <symbol id="ic-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 18 15 12 9 6"/>
+  </symbol>
+  <symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="6 9 12 15 18 9"/>
+  </symbol>
+  <symbol id="ic-chevron-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="18 15 12 9 6 15"/>
+  </symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  </symbol>
+  <symbol id="ic-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+  </symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+  </symbol>
+  <symbol id="ic-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+  </symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </symbol>
+  <symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+  </symbol>
+  <symbol id="ic-arrow-down-red" viewBox="0 0 24 24" fill="none" stroke="#e53935" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
+  </symbol>
+  <symbol id="ic-arrow-up-green" viewBox="0 0 24 24" fill="none" stroke="#43a047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
+  </symbol>
+  <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+  </symbol>
+  <symbol id="ic-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+  </symbol>
+</svg>
+
+<!-- helper -->
+<script>
+  function svg(id, size, color){
+    size = size||16;
+    return `<svg width="${size}" height="${size}" style="color:${color||'currentColor'}"><use href="#${id}"/></svg>`;
+  }
+</script>
+
+<!-- ═══════════════════════════════════════════
+     TELA 1 — FECHAMENTO MENSAL
+════════════════════════════════════════════ -->
+<div id="s1" class="screen active">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="logo">Fraktal</div>
+      <div class="header-icons">
+        <div class="header-icon-btn">
+          <svg width="20" height="20"><use href="#ic-bell"/></svg>
+        </div>
+        <div class="header-icon-btn">
+          <svg width="20" height="20"><use href="#ic-help"/></svg>
+        </div>
+        <div class="avatar">JP</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item active">Financeiro</div>
+      <div class="nav-item">Relatórios</div>
+      <div class="nav-item">Configurações</div>
+    </div>
+  </div>
+  <div class="page">
+    <div class="breadcrumb">
+      <span>Financeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span class="current">Fechamento Mensal</span>
+    </div>
+    <div class="page-title-row">
+      <div>
+        <div class="page-title">Fechamento Mensal</div>
+        <div class="page-subtitle">Gerencie e envie a folha de pagamento dos professores.</div>
+      </div>
+      <div class="period-selector">
+        <span class="period-arr"><svg width="16" height="16"><use href="#ic-chevron-right" style="transform:rotate(180deg)"/></svg></span>
+        Julho 2026
+        <span class="period-arr"><svg width="16" height="16"><use href="#ic-chevron-right"/></svg></span>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-label">Total Professores</div>
+        <div class="stat-value">20</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Prontos</div>
+        <div class="stat-value">
+          15
+          <svg width="22" height="22" style="color:#2e7d32"><use href="#ic-check-circle"/></svg>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Pendentes</div>
+        <div class="stat-value">
+          5
+          <svg width="22" height="22" style="color:#e65100"><use href="#ic-warning"/></svg>
+        </div>
+      </div>
+      <div id="btn-send-final" class="btn-send" title="5 professores ainda têm pendências">
+        <svg width="16" height="16"><use href="#ic-send"/></svg>
+        Enviar ao financeiro
+      </div>
+    </div>
+
+    <div class="filters">
+      <select class="filter-select"><option>Todos os status</option><option>Pronto</option><option>Pendente</option><option>Em revisão</option></select>
+      <select class="filter-select"><option>Todas as modalidades</option><option>Ballet Clássico</option><option>Street Dance</option><option>Jazz</option></select>
+      <div class="search-wrap">
+        <span class="search-icon"><svg width="14" height="14"><use href="#ic-search"/></svg></span>
+        <input placeholder="Buscar professor...">
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <span>Nome</span><span>Modalidades</span><span>Aulas no Mês</span><span>Valor Calculado</span><span>Status</span><span></span>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="table-row" style="opacity:.4;cursor:default;pointer-events:none">
+        <div class="prof-cell">
+          <div class="prof-avatar">AC</div>
+          <div>
+            <div class="prof-name">Ana Clara Silva</div>
+            <div class="prof-spec">Ballet Clássico</div>
+          </div>
+        </div>
+        <div class="chips"><span class="chip turma">Turma Fixa</span></div>
+        <div class="aulas-num">42</div>
+        <div class="valor">R$ 3.450,00</div>
+        <div>
+          <span class="badge pronto">
+            <svg width="12" height="12"><use href="#ic-check"/></svg>
+            Pronto
+          </span>
+        </div>
+        <div class="chevron"><svg width="16" height="16" style="color:#bbb"><use href="#ic-chevron-right"/></svg></div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="table-row" style="opacity:.4;cursor:default;pointer-events:none">
+        <div class="prof-cell">
+          <div class="prof-avatar">CE</div>
+          <div>
+            <div class="prof-name">
+              Carlos Eduardo
+              <svg width="14" height="14" style="color:#e65100"><use href="#ic-warning"/></svg>
+            </div>
+            <div class="prof-spec">Street Dance</div>
+          </div>
+        </div>
+        <div class="chips">
+          <span class="chip turma">Turma Fixa</span>
+          <span class="chip particular">Particular</span>
+        </div>
+        <div class="aulas-num">28</div>
+        <div class="valor">R$ 2.100,00</div>
+        <div>
+          <span class="badge pendente">
+            <svg width="12" height="12"><use href="#ic-warning"/></svg>
+            Pendente
+          </span>
+        </div>
+        <div class="chevron"><svg width="16" height="16" style="color:#bbb"><use href="#ic-chevron-right"/></svg></div>
+      </div>
+
+      <!-- Row 3 -->
+      <div id="row-mariana" class="table-row" onclick="step(2)">
+        <div class="prof-cell">
+          <div class="prof-avatar" style="background:#00CCCC;color:#fff">MR</div>
+          <div>
+            <div class="prof-name">
+              Mariana Ribeiro
+              <svg width="14" height="14" style="color:#006699"><use href="#ic-refresh"/></svg>
+            </div>
+            <div class="prof-spec">Teatro e Expressão Corporal</div>
+          </div>
+        </div>
+        <div class="chips"><span class="chip avulsa">Aula Avulsa</span></div>
+        <div class="aulas-num">12</div>
+        <div class="valor">R$ 960,00</div>
+        <div>
+          <span class="badge revisao">
+            <svg width="12" height="12"><use href="#ic-refresh"/></svg>
+            Em revisão
+          </span>
+        </div>
+        <div class="chevron"><svg width="16" height="16" style="color:#bbb"><use href="#ic-chevron-right"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TELA 2 — DETALHE DO PROFESSOR
+════════════════════════════════════════════ -->
+<div id="s2" class="screen">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="logo">Fraktal</div>
+      <div class="header-icons">
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-bell"/></svg></div>
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-help"/></svg></div>
+        <div class="avatar">JP</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item active">Financeiro</div>
+      <div class="nav-item">Relatórios</div>
+      <div class="nav-item">Configurações</div>
+    </div>
+  </div>
+  <div class="page">
+    <div class="back-btn" onclick="go(1)">
+      <svg width="16" height="16"><use href="#ic-arrow-left"/></svg>
+      Voltar
+    </div>
+    <div class="breadcrumb">
+      <span onclick="go(1)">Financeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span onclick="go(1)">Fechamento Mensal</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span class="current">Mariana Ribeiro</span>
+    </div>
+
+    <div class="prof-header-row">
+      <div>
+        <div class="prof-title">
+          Mariana Ribeiro
+          <span class="status-badge-inline">
+            <svg width="13" height="13"><use href="#ic-refresh"/></svg>
+            Em revisão
+          </span>
+        </div>
+        <div class="prof-meta">
+          Julho 2026 ·
+          <span class="chip turma" style="font-size:13px">Ballet</span>
+          <span class="chip avulsa" style="font-size:13px">Jazz</span>
+        </div>
+      </div>
+      <button id="btn-pronto" class="btn-pronto" onclick="step(7)">
+        <svg width="16" height="16"><use href="#ic-check"/></svg>
+        Marcar como Pronto
+      </button>
+    </div>
+
+    <div class="fin-card">
+      <div class="fin-item"><label>Subtotal aulas</label><div class="fin-val">R$ 3.200,00</div></div>
+      <div class="fin-item"><label>Bônus</label><div class="fin-val bonus">+ R$ 300,00</div></div>
+      <div class="fin-item"><label>Descontos</label><div class="fin-val desc">- R$ 50,00</div></div>
+      <div class="fin-item"><label>Total a receber</label><div class="fin-val total">R$ 3.450,00</div></div>
+    </div>
+
+    <div class="alert-banner">
+      <div class="alert-text">
+        <svg width="16" height="16"><use href="#ic-warning"/></svg>
+        1 falta(s) não coberta(s) encontrada(s). Revise antes de marcar como Pronto.
+      </div>
+      <button id="btn-revisar" class="btn-revisar" onclick="step(3)">Revisar substituições</button>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-top">
+        <div class="section-title" style="margin:0">Aulas Ministradas · 18 aulas</div>
+        <span style="color:#006699;font-weight:600;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:4px">
+          <svg width="14" height="14"><use href="#ic-filter"/></svg>
+          Filtrar
+        </span>
+      </div>
+      <div class="section-table-header aulas-grid"><span>Data</span><span>Turma / Modalidade</span><span>Tipo</span><span>Valor Unitário</span><span>Status</span></div>
+
+      <div class="aula-row aulas-grid">
+        <div><div class="aula-date">01/07/2026</div><div class="aula-time">14:00 – 15:30</div></div>
+        <div><div class="aula-turma">Ballet Infantil</div><div class="aula-sala">Sala 2</div></div>
+        <div><span class="chip turma">Fixo</span></div>
+        <div class="valor-unit">R$ 150,00</div>
+        <div class="status-realizada"><svg width="14" height="14" style="color:#2e7d32"><use href="#ic-check-circle"/></svg> Realizada</div>
+      </div>
+
+      <div class="aula-row aulas-grid">
+        <div><div class="aula-date">03/07/2026</div><div class="aula-time">18:00 – 19:30</div></div>
+        <div><div class="aula-turma">Jazz Avançado</div><div class="aula-sala">Sala 1</div></div>
+        <div><span class="chip substituicao">Substituição</span></div>
+        <div class="valor-unit">R$ 180,00</div>
+        <div class="status-realizada"><svg width="14" height="14" style="color:#2e7d32"><use href="#ic-check-circle"/></svg> Realizada</div>
+      </div>
+
+      <div class="aula-row aulas-grid">
+        <div><div class="aula-date">08/07/2026</div><div class="aula-time">14:00 – 15:30</div></div>
+        <div><div class="aula-turma">Ballet Infantil</div><div class="aula-sala">Sala 2</div></div>
+        <div><span class="chip turma">Fixo</span></div>
+        <div class="valor-unit strike">R$ 150,00</div>
+        <div class="status-falta-coberta"><svg width="14" height="14"><use href="#ic-user"/></svg> Falta coberta</div>
+      </div>
+
+      <div class="aula-row aulas-grid">
+        <div><div class="aula-date">10/07/2026</div><div class="aula-time">10:00 – 11:30</div></div>
+        <div><div class="aula-turma">Ballet Clássico (Ensaio)</div><div class="aula-sala">Teatro</div></div>
+        <div><span class="chip extra">Extra</span></div>
+        <div class="valor-unit">R$ 200,00</div>
+        <div class="status-falta-nao"><svg width="14" height="14" style="color:#c0392b"><use href="#ic-warning"/></svg> Falta não coberta</div>
+      </div>
+
+      <div class="aula-row aulas-grid">
+        <div><div class="aula-date">15/07/2026</div><div class="aula-time">16:00 – 17:00</div></div>
+        <div><div class="aula-turma">Solo Contemporâneo</div><div class="aula-sala">Sala 3</div></div>
+        <div><span class="chip particular">Particular</span></div>
+        <div class="valor-unit">R$ 250,00</div>
+        <div class="status-realizada"><svg width="14" height="14" style="color:#2e7d32"><use href="#ic-check-circle"/></svg> Realizada</div>
+      </div>
+    </div>
+
+    <div class="bonus-section">
+      <div class="bonus-header">
+        <div class="section-title" style="margin:0">Bônus e Descontos</div>
+        <button id="btn-gerenciar" class="btn-gerenciar" onclick="step(5)">Gerenciar</button>
+      </div>
+      <div class="bonus-row"><span class="bonus-label">Bônus por assiduidade</span><span class="bonus-val">+ R$ 300,00</span></div>
+      <div class="bonus-row"><span class="desc-label">Desconto por atraso (05/07)</span><span class="desc-val">- R$ 50,00</span></div>
+    </div>
+
+    <div class="accordion">
+      <div class="accordion-header">
+        <span style="display:flex;align-items:center;gap:8px">
+          <svg width="16" height="16"><use href="#ic-clock"/></svg>
+          Ver histórico de alterações
+        </span>
+        <svg width="16" height="16"><use href="#ic-chevron-down"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TELA 3 — REVISÃO DE SUBSTITUIÇÕES
+════════════════════════════════════════════ -->
+<div id="s3" class="screen">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="logo">Fraktal</div>
+      <div class="header-icons">
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-bell"/></svg></div>
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-help"/></svg></div>
+        <div class="avatar">JP</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item active">Financeiro</div>
+      <div class="nav-item">Relatórios</div>
+      <div class="nav-item">Configurações</div>
+    </div>
+  </div>
+  <div class="page" style="padding-bottom:100px">
+    <div class="back-btn" onclick="go(2)">
+      <svg width="16" height="16"><use href="#ic-arrow-left"/></svg>
+      Voltar ao detalhe
+    </div>
+    <div class="breadcrumb">
+      <span onclick="go(1)">Financeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span onclick="go(1)">Fechamento Mensal</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span onclick="go(2)">Mariana Ribeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span class="current">Revisão de Substituições</span>
+    </div>
+
+    <div class="page-title">Revisão de Substituições — Mariana Ribeiro</div>
+    <div class="page-subtitle" style="margin-bottom:24px">Julho 2026 · 2 substituições · 1 pendente</div>
+
+    <div class="tabs">
+      <div class="tab active">Todas</div>
+      <div class="tab">Como titular</div>
+      <div class="tab">Como substituto</div>
+    </div>
+
+    <!-- Card pendente -->
+    <div class="sub-card">
+      <div class="sub-card-header">
+        <div class="sub-card-title">10/07/2026 · Ballet Infantil (Sala 2)</div>
+        <span class="badge pendente">
+          <svg width="12" height="12"><use href="#ic-warning"/></svg>
+          Pendente
+        </span>
+      </div>
+      <div class="sub-card-body">
+        <div class="sub-parties">
+          <div class="sub-party">
+            <div class="sub-party-label">Titular</div>
+            <div class="sub-party-name">
+              Mariana Ribeiro
+              <svg width="14" height="14"><use href="#ic-arrow-down-red"/></svg>
+            </div>
+          </div>
+          <div class="sub-arrow">
+            <svg width="20" height="20"><use href="#ic-arrow-right"/></svg>
+          </div>
+          <div class="sub-party" style="background:#fff;border:1px solid #e0e0e0">
+            <div class="sub-party-label">Substituto</div>
+            <select class="sub-select">
+              <option value="">Selecione um professor</option>
+              <option>Carlos Eduardo</option>
+              <option>Ana Clara Silva</option>
+            </select>
+          </div>
+        </div>
+        <div class="sub-valor">Valor que será redirecionado: <span>R$ 150,00</span></div>
+        <div class="sub-actions">
+          <button class="btn-editar">Editar</button>
+          <button class="btn-confirmar">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card confirmada -->
+    <div class="sub-card">
+      <div class="sub-card-header">
+        <div class="sub-card-title">15/07/2026 · Jazz Avançado (Sala 1)</div>
+        <span class="badge pronto">
+          <svg width="12" height="12"><use href="#ic-check"/></svg>
+          Confirmada
+        </span>
+      </div>
+      <div class="sub-card-body">
+        <div class="sub-parties">
+          <div class="sub-party">
+            <div class="sub-party-label">Titular</div>
+            <div class="sub-party-name">
+              Mariana Ribeiro
+              <svg width="14" height="14"><use href="#ic-arrow-down-red"/></svg>
+            </div>
+          </div>
+          <div class="sub-arrow">
+            <svg width="20" height="20"><use href="#ic-arrow-right"/></svg>
+          </div>
+          <div class="sub-party">
+            <div class="sub-party-label">Substituto</div>
+            <div class="sub-party-name">
+              Carlos Eduardo
+              <svg width="14" height="14"><use href="#ic-arrow-up-green"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="sub-valor">Valor que será redirecionado: <span>R$ 180,00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-text">1 de 2 substituições confirmadas</div>
+    <button id="btn-confirm-all" class="btn-confirm-all" onclick="step(4)">
+      <svg width="16" height="16"><use href="#ic-check"/></svg>
+      Confirmar todas as pendentes
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TELA 4 — BÔNUS E DESCONTOS
+════════════════════════════════════════════ -->
+<div id="s4" class="screen">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="logo">Fraktal</div>
+      <div class="header-icons">
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-bell"/></svg></div>
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-help"/></svg></div>
+        <div class="avatar">JP</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item active">Financeiro</div>
+      <div class="nav-item">Relatórios</div>
+      <div class="nav-item">Configurações</div>
+    </div>
+  </div>
+  <div class="page" style="padding-bottom:100px">
+    <div class="back-btn" onclick="go(2)">
+      <svg width="16" height="16"><use href="#ic-arrow-left"/></svg>
+      Voltar ao detalhe
+    </div>
+    <div class="breadcrumb">
+      <span onclick="go(1)">Financeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span onclick="go(1)">Fechamento Mensal</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span onclick="go(2)">Mariana Ribeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span class="current">Bônus e Descontos</span>
+    </div>
+
+    <div class="page-title">Bônus e Descontos — Mariana Ribeiro</div>
+    <div class="page-subtitle" style="margin-bottom:24px">Julho 2026</div>
+
+    <div class="bonus-page-grid">
+      <!-- BÔNUS -->
+      <div class="bonus-card">
+        <div class="bonus-card-header">
+          <div class="bonus-card-title">Bônus</div>
+          <div class="bonus-total-green">+ R$ 300,00</div>
+        </div>
+        <div class="bonus-item">
+          <div class="bonus-item-info">
+            <div class="bonus-item-name">Bônus de Performance</div>
+            <div class="bonus-item-meta">10/07/2026 · Por: Juliana (Admin)</div>
+          </div>
+          <div class="bonus-item-right">
+            <span class="bonus-item-val">+ R$ 200,00</span>
+            <button class="btn-trash"><svg width="16" height="16" style="color:#c0392b"><use href="#ic-trash"/></svg></button>
+          </div>
+        </div>
+        <div class="bonus-item">
+          <div class="bonus-item-info">
+            <div class="bonus-item-name">Extra Workshop</div>
+            <div class="bonus-item-meta">15/07/2026 · Por: Juliana (Admin)</div>
+          </div>
+          <div class="bonus-item-right">
+            <span class="bonus-item-val">+ R$ 100,00</span>
+            <button class="btn-trash"><svg width="16" height="16" style="color:#c0392b"><use href="#ic-trash"/></svg></button>
+          </div>
+        </div>
+        <button class="btn-add-bonus">
+          <svg width="16" height="16"><use href="#ic-plus"/></svg>
+          Adicionar bônus
+        </button>
+      </div>
+
+      <!-- DESCONTOS -->
+      <div class="bonus-card">
+        <div class="bonus-card-header">
+          <div class="bonus-card-title">Descontos</div>
+          <div class="bonus-total-red">- R$ 50,00</div>
+        </div>
+        <div class="info-banner">
+          <svg width="16" height="16" style="flex-shrink:0;margin-top:1px"><use href="#ic-info"/></svg>
+          <span>Descontos são configurados no cadastro do professor e não podem ser editados aqui. <a>Ir ao cadastro do professor →</a></span>
+        </div>
+        <div class="readonly-label">Pré-cadastrados (Somente leitura)</div>
+        <div class="discount-item">
+          <div class="discount-item-left">
+            <svg width="14" height="14" style="color:#626871"><use href="#ic-lock"/></svg>
+            Plano de Saúde
+            <span style="font-size:12px;color:#626871">· 01/07/2026</span>
+          </div>
+          <div class="discount-item-val">- R$ 50,00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-bonus">
+      <span class="bottom-stat g">Subtotal bônus: + R$ 300,00</span>
+      <span class="bottom-stat r">Subtotal descontos: - R$ 50,00</span>
+    </div>
+    <div class="saldo-box">Saldo líquido: R$ 250,00</div>
+    <button id="btn-salvar" class="btn-salvar" onclick="step(6)">
+      <svg width="16" height="16"><use href="#ic-check"/></svg>
+      Salvar e voltar
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     TELA 5 — RELATÓRIO DE PAGAMENTO
+════════════════════════════════════════════ -->
+<div id="s5" class="screen">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="logo">Fraktal</div>
+      <div class="header-icons">
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-bell"/></svg></div>
+        <div class="header-icon-btn"><svg width="20" height="20"><use href="#ic-help"/></svg></div>
+        <div class="avatar">JP</div>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item active">Financeiro</div>
+      <div class="nav-item">Relatórios</div>
+      <div class="nav-item">Configurações</div>
+    </div>
+  </div>
+  <div class="page">
+    <div class="back-btn" onclick="go(1)">
+      <svg width="16" height="16"><use href="#ic-arrow-left"/></svg>
+      Voltar
+    </div>
+    <div class="breadcrumb">
+      <span onclick="go(1)">Financeiro</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span onclick="go(1)">Fechamento Mensal</span>
+      <span class="sep"><svg width="12" height="12"><use href="#ic-chevron-right"/></svg></span>
+      <span class="current">Relatório de Pagamento</span>
+    </div>
+
+    <div class="page-title">Relatório de Pagamento — Julho 2026</div>
+    <div class="page-subtitle">Revisão final antes do envio ao financeiro</div>
+    <div class="report-badge">20 professores · Total: R$ 42.500,00</div>
+    <br><br>
+
+    <div class="report-status-bar">
+      <div class="status-pending-text">
+        <svg width="16" height="16" style="color:#e65100"><use href="#ic-warning"/></svg>
+        15 de 20 professores prontos — 5 com pendências
+      </div>
+      <button class="btn-enviar-disabled">
+        <svg width="16" height="16"><use href="#ic-send"/></svg>
+        Confirmar e enviar ao financeiro
+      </button>
+    </div>
+
+    <!-- Prof 1 -->
+    <div class="report-row">
+      <div class="report-row-header" onclick="toggleDetail('d1',this)">
+        <div class="report-prof">
+          <div class="prof-avatar" style="width:40px;height:40px;border-radius:50%">AC</div>
+          <div>
+            <div class="report-prof-name">Ana Clara Silva</div>
+            <div class="report-prof-spec">Ballet Clássico</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="report-total">R$ 3.450,00</div>
+          <button class="btn-ver" id="btn-d1">
+            Ver detalhes
+            <svg width="14" height="14"><use href="#ic-chevron-down"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="report-detail" id="d1">
+        <table class="report-detail-table">
+          <tr><th>Categoria</th><th>Qtde</th><th>Unitário</th><th style="text-align:right">Subtotal</th></tr>
+          <tr><td>Aulas (Ballet Clássico)</td><td>42</td><td class="col-blue">R$ 80,00</td><td style="text-align:right">R$ 3.360,00</td></tr>
+          <tr><td>Bônus: Assiduidade</td><td>—</td><td>—</td><td style="text-align:right" class="col-green">+ R$ 90,00</td></tr>
+          <tr><td><strong>Total Ana Clara:</strong></td><td></td><td></td><td style="text-align:right"><strong>R$ 3.450,00</strong></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Prof 2 -->
+    <div class="report-row">
+      <div class="report-row-header" onclick="toggleDetail('d2',this)">
+        <div class="report-prof">
+          <div class="prof-avatar" style="width:40px;height:40px;border-radius:50%">CE</div>
+          <div>
+            <div class="report-prof-name">Carlos Eduardo</div>
+            <div class="report-prof-spec">Street Dance</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="report-total">R$ 2.800,00</div>
+          <button class="btn-ver" id="btn-d2">
+            Ver detalhes
+            <svg width="14" height="14"><use href="#ic-chevron-down"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="report-detail" id="d2">
+        <table class="report-detail-table">
+          <tr><th>Categoria</th><th>Qtde</th><th>Unitário</th><th style="text-align:right">Subtotal</th></tr>
+          <tr><td>Aulas (Street Dance)</td><td>35</td><td class="col-blue">R$ 80,00</td><td style="text-align:right">R$ 2.800,00</td></tr>
+          <tr><td><strong>Total Carlos Eduardo:</strong></td><td></td><td></td><td style="text-align:right"><strong>R$ 2.800,00</strong></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Prof 3 -->
+    <div class="report-row">
+      <div class="report-row-header" onclick="toggleDetail('d3',this)">
+        <div class="report-prof">
+          <div class="prof-avatar" style="background:#00CCCC;color:#fff;width:40px;height:40px;border-radius:50%">MR</div>
+          <div>
+            <div class="report-prof-name">Mariana Ribeiro</div>
+            <div class="report-prof-spec">Jazz · Teatro</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="report-total">R$ 4.100,00</div>
+          <button class="btn-ver" id="btn-d3">
+            Ver detalhes
+            <svg width="14" height="14"><use href="#ic-chevron-down"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="report-detail" id="d3">
+        <table class="report-detail-table">
+          <tr><th>Categoria</th><th>Qtde</th><th>Unitário</th><th style="text-align:right">Subtotal</th></tr>
+          <tr><td>Aulas (Ballet)</td><td>12</td><td class="col-blue">R$ 150,00</td><td style="text-align:right">R$ 1.800,00</td></tr>
+          <tr><td>Substituições</td><td>2</td><td class="col-blue">R$ 180,00</td><td style="text-align:right">R$ 360,00</td></tr>
+          <tr><td>Bônus: Performance</td><td>—</td><td>—</td><td style="text-align:right" class="col-green">+ R$ 300,00</td></tr>
+          <tr><td>Descontos: Plano de Saúde</td><td>—</td><td>—</td><td style="text-align:right" class="col-red">- R$ 50,00</td></tr>
+          <tr><td><strong>Total Mariana:</strong></td><td></td><td></td><td style="text-align:right"><strong>R$ 4.100,00</strong></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="hist-accordion" style="margin-bottom:40px">
+      <div class="hist-header">
+        <span style="display:flex;align-items:center;gap:8px">
+          <svg width="16" height="16"><use href="#ic-clock"/></svg>
+          Histórico de relatórios anteriores
+        </span>
+        <svg width="16" height="16"><use href="#ic-chevron-down"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .step-highlight{position:relative;z-index:10}
+  .step-highlight::after{
+    content:'';position:absolute;inset:-6px;border-radius:10px;
+    border:2.5px solid #006699;
+    box-shadow:0 0 0 4px rgba(0,102,153,.15);
+    animation:pulse-ring 1.4s ease-in-out infinite;
+    pointer-events:none;
+  }
+  @keyframes pulse-ring{
+    0%{box-shadow:0 0 0 0 rgba(0,102,153,.35)}
+    70%{box-shadow:0 0 0 10px rgba(0,102,153,0)}
+    100%{box-shadow:0 0 0 0 rgba(0,102,153,0)}
+  }
+  #step-toast{
+    position:fixed;top:108px;left:50%;transform:translateX(-50%);
+    background:#006699;color:#fff;border-radius:12px;padding:14px 22px;
+    font-family:'Manrope',sans-serif;font-size:14px;font-weight:600;
+    display:flex;align-items:center;gap:14px;
+    box-shadow:0 8px 24px rgba(0,102,153,.35);z-index:999;
+    min-width:320px;max-width:500px;
+  }
+  #step-toast .step-num{
+    background:rgba(255,255,255,.2);border-radius:20px;
+    padding:3px 10px;font-size:12px;white-space:nowrap;
+  }
+  #step-skip{
+    position:fixed;top:112px;right:24px;
+    background:#fff;border:1px solid #e0e0e0;color:#626871;
+    border-radius:8px;padding:10px 16px;
+    font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;
+    cursor:pointer;z-index:999;
+  }
+  #step-skip:hover{background:#f5f5f5}
+</style>
+
+<div id="step-toast" style="display:none">
+  <span class="step-num" id="step-label">Passo 1/7</span>
+  <span id="step-msg">Clique na linha da Mariana Ribeiro para ver o detalhe</span>
+</div>
+<button id="step-skip" onclick="skipGuide()">Pular guia</button>
+
+<script>
+  const STEPS = [
+    {screen:1, target:'row-mariana',    msg:'Clique na linha da Mariana Ribeiro para abrir o detalhe'},
+    {screen:2, target:'btn-revisar',    msg:'Clique em "Revisar substituições" para resolver a falta não coberta'},
+    {screen:3, target:'btn-confirm-all',msg:'Clique em "Confirmar todas as pendentes" para fechar as substituições'},
+    {screen:2, target:'btn-gerenciar',  msg:'Clique em "Gerenciar" para ver bônus e descontos'},
+    {screen:4, target:'btn-salvar',     msg:'Clique em "Salvar e voltar" para confirmar os ajustes'},
+    {screen:2, target:'btn-pronto',     msg:'Clique em "Marcar como Pronto" para finalizar este professor'},
+    {screen:1, target:'btn-send-final', msg:'Todos prontos! Clique em "Enviar ao financeiro" para gerar o relatório'},
+  ];
+
+  let currentStep = 0;
+  let guideActive = true;
+
+  function showStep(i){
+    document.querySelectorAll('.step-highlight').forEach(el=>el.classList.remove('step-highlight'));
+    if(!guideActive || i >= STEPS.length){
+      document.getElementById('step-toast').style.display='none';
+      document.getElementById('step-skip').style.display='none';
+      return;
+    }
+    const s = STEPS[i];
+    document.querySelectorAll('.screen').forEach(sc=>sc.classList.remove('active'));
+    document.getElementById('s'+s.screen).classList.add('active');
+    window.scrollTo(0,0);
+    setTimeout(()=>{
+      const el = document.getElementById(s.target);
+      if(el) el.classList.add('step-highlight');
+      document.getElementById('step-label').textContent='Passo '+(i+1)+'/'+STEPS.length;
+      document.getElementById('step-msg').textContent=s.msg;
+      document.getElementById('step-toast').style.display='flex';
+      document.getElementById('step-skip').style.display='block';
+      if(s.target==='btn-send-final'){
+        const btn=document.getElementById('btn-send-final');
+        btn.className='btn-send enabled';
+        btn.style.cursor='pointer';
+        btn.onclick=()=>step(8);
+      }
+    }, 80);
+  }
+
+  function step(nextScreen){
+    currentStep++;
+    if(currentStep >= STEPS.length){
+      go(5);
+      document.querySelectorAll('.step-highlight').forEach(el=>el.classList.remove('step-highlight'));
+      document.getElementById('step-toast').style.display='none';
+      document.getElementById('step-skip').style.display='none';
+      return;
+    }
+    showStep(currentStep);
+  }
+
+  function go(n){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s'+n).classList.add('active');
+    window.scrollTo(0,0);
+  }
+
+  function skipGuide(){
+    guideActive=false;
+    document.querySelectorAll('.step-highlight').forEach(el=>el.classList.remove('step-highlight'));
+    document.getElementById('step-toast').style.display='none';
+    document.getElementById('step-skip').style.display='none';
+    document.querySelectorAll('.table-row').forEach(r=>{
+      r.style.opacity='1';r.style.cursor='pointer';r.style.pointerEvents='auto';
+      r.onclick=()=>go(2);
+    });
+  }
+
+  function toggleDetail(id, row){
+    const d = document.getElementById(id);
+    const open = d.classList.toggle('open');
+    const btn = row.querySelector('.btn-ver');
+    const ic = btn.querySelector('svg use');
+    ic.setAttribute('href', open ? '#ic-chevron-up' : '#ic-chevron-down');
+    btn.childNodes[0].textContent = open ? 'Fechar ' : 'Ver detalhes ';
+  }
+
+  window.addEventListener('load', ()=>showStep(0));
+</script>
+</body>
+</html>
